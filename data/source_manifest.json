@@ -1,0 +1,92 @@
+[
+  {
+    "season": "2017-18",
+    "source": "openfootball",
+    "parsed": 125,
+    "declared": 125,
+    "skipped": [],
+    "sha256": "5f022938be481f3f9fa88fa7580033aab631a9dd321170d2e7b7ee558c92e468",
+    "retrieved_at": "2026-12-08T03:41:49.197497+00:00",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2017-18/cl.txt"
+  },
+  {
+    "season": "2018-19",
+    "source": "openfootball",
+    "parsed": 125,
+    "declared": 125,
+    "skipped": [],
+    "sha256": "7ae98396b779c3e97d049e77bbd0af6dabedcecdd73fa17d27a212aadd18c727",
+    "retrieved_at": "2026-12-08T03:41:49.684699+00:00",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2018-19/cl.txt"
+  },
+  {
+    "season": "2019-20",
+    "source": "openfootball",
+    "parsed": 119,
+    "declared": 119,
+    "skipped": [],
+    "sha256": "e0f6d8990b3110108193eecdcd698dfa48b6f324ffa7532cdc11aea19f7ee419",
+    "retrieved_at": "2026-12-08T03:41:50.162412+00:00",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2019-20/cl.txt"
+  },
+  {
+    "season": "2020-21",
+    "source": "openfootball",
+    "parsed": 125,
+    "declared": 125,
+    "skipped": [],
+    "sha256": "9d94e40aa2fe2e98cbe5eedcffb7b9223daaaf3acf682411f4965f92a65d666e",
+    "retrieved_at": "2026-12-08T03:41:50.637698+00:00",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2020-21/cl.txt"
+  },
+  {
+    "season": "2021-22",
+    "source": "openfootball",
+    "parsed": 125,
+    "declared": 125,
+    "skipped": [],
+    "sha256": "36241f4479aa9efda62c62318366bbf36f84cc8719f6387c5747cb5dea7ec519",
+    "retrieved_at": "2026-12-08T03:41:51.122465+00:00",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2021-22/cl.txt"
+  },
+  {
+    "season": "2022-23",
+    "source": "openfootball",
+    "parsed": 125,
+    "declared": 125,
+    "skipped": [],
+    "sha256": "bf9cd05939b055f12ee9b095bec1c20a0922277bef8940172218548de2e7b93a",
+    "retrieved_at": "2026-12-08T03:41:51.603113+00:00",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2022-23/cl.txt"
+  },
+  {
+    "season": "2023-24",
+    "source": "openfootball",
+    "parsed": 125,
+    "declared": 125,
+    "skipped": [],
+    "sha256": "5872bee720b32410f28c5272fb7fe7b07aa0f66bcb31ffe157893d75c14c47c5",
+    "retrieved_at": "2026-12-08T03:41:52.088168+00:00",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2023-24/cl.txt"
+  },
+  {
+    "season": "2024-25",
+    "source": "openfootball",
+    "parsed": 189,
+    "declared": 189,
+    "skipped": [],
+    "sha256": "c2692b22af02c5df4587b69c5f430aebf7d936845b5337aee462ce8e649eb1b5",
+    "retrieved_at": "2026-12-08T03:41:52.583516+00:00",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2024-25/cl.txt"
+  },
+  {
+    "season": "2025-26",
+    "source": "openfootball",
+    "parsed": 189,
+    "declared": 189,
+    "skipped": [],
+    "sha256": "2b1877308587ff1004c21b8e961b9050b8754f968244e0635eb005040fd9d5cb",
+    "retrieved_at": "2026-12-08T03:41:53.074042+00:00",
+    "url": "https://raw.githubusercontent.com/openfootball/champions-league/master/2025-26/cl.txt"
+  }
+]

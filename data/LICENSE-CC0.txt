@@ -1,0 +1,9 @@
+Los resultados abiertos incluidos en sample_champions.csv proceden de OpenFootball,
+publicados bajo CC0 1.0 Universal (dominio público).
+
+Repositorio de origen: https://github.com/openfootball/champions-league
+Licencia del origen: https://github.com/openfootball/champions-league/blob/master/LICENSE.md
+Texto legal de CC0: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Esta licencia de datos es independiente de la licencia MIT del código.
+Las respuestas de APIs privadas no forman parte de esta muestra.

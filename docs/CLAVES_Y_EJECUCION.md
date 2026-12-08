@@ -1,0 +1,86 @@
+# Dónde colocar tus dos claves
+
+## 1. En tu computador
+
+Dentro de la carpeta descargada `champIonS_stats`, después de instalar las dependencias:
+
+```powershell
+.\.venv\Scripts\python.exe -m champions setup
+notepad .env
+```
+
+Se crea **`.env` al lado de `streamlit_app.py` y `README.md`**. Es un archivo privado, no una carpeta. Reemplaza los dos valores y guarda:
+
+```dotenv
+SOCCERS_API_KEY="PEGA_TU_CLAVE_DE_SOCCERSAPI"
+FOOTBALL_DATA_TOKEN="PEGA_TU_TOKEN_DE_FOOTBALL_DATA_ORG"
+CHAMPIONS_DB=data/champions.sqlite
+SOCCERS_DAILY_BUDGET=90
+```
+
+La primera corresponde a `api.soccersapi.com`. La segunda corresponde a `api.football-data.org`; no es una clave de API-Football/API-Sports, que es otro proveedor.
+
+No escribas las claves como argumentos de PowerShell: quedarían en su historial. El editor privado evita eso. Tampoco las pongas en `.env.example`: esa plantilla sí está publicada.
+
+Comprueba que los archivos privados se ignoran:
+
+```powershell
+git check-ignore .env .streamlit/secrets.toml
+```
+
+La salida debe mostrar ambos nombres. No hace falta mostrar su contenido. `setup` nunca sobrescribe un `.env` existente.
+
+## 2. Probar las cuentas
+
+```powershell
+.\.venv\Scripts\python.exe -m champions audit
+```
+
+Este comando comprueba Champions en ambos proveedores y contabiliza los campos recibidos. No muestra claves, cabeceras ni respuestas remotas completas. El informe queda en `reports/local/api_audit.json`, excluido de Git. En football-data.org también incorpora los partidos consultados a SQLite.
+
+En SoccersAPI selecciona la Champions masculina (catálogo público: ID 539) dentro de tus tres competiciones gratuitas. El programa pide las temporadas disponibles a tu propia cuenta; no supone IDs de temporadas a partir del año.
+
+- Acceso rechazado: revisa que la clave esté activa y Champions habilitada en el panel.
+- Cero datos en una estadística: el endpoint permitido no garantiza cobertura. Revisa temporadas adicionales; un vacío no se convierte en cero.
+- Cuota agotada: espera la renovación del proveedor. No generes claves o cuentas para eludirla. La caché reduce consultas repetidas durante seis horas.
+- `audit` con `ok: true` indica que se obtuvo el recurso, no certifica precisión ni completitud de cada campo.
+
+## 3. Cargar, entrenar y abrir
+
+```powershell
+.\.venv\Scripts\python.exe -m champions openfootball --start 2017 --end 2025
+.\.venv\Scripts\python.exe -m champions sync --provider both --context-matches 10
+.\.venv\Scripts\python.exe -m champions coverage
+.\.venv\Scripts\python.exe -m champions train
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+
+La sincronización importa por defecto hasta cinco temporadas de SoccersAPI y la temporada actual de Champions y ligas nacionales gratuitas de football-data.org. Cada partido futuro consultado para bajas/cuotas consume dos llamadas adicionales; `--context-matches 10` añade hasta veinte. La cuenta y tus otras aplicaciones comparten la cuota real; el contador local no conoce otros consumos.
+
+Si la API no devuelve históricos detallados, el modelo no puede aprender córners, tarjetas o remates: verifica `coverage`. Selecciona temporadas explícitas con `--season-ids ID1,ID2` si el catálogo de tu cuenta las ofrece. No compres un plan hasta revisar este informe.
+
+## 4. Si publicas en Streamlit Community Cloud
+
+La app pública de esta versión **consulta la base local y el modelo**, no las APIs. Por tanto, no necesita tus claves para funcionar como demostración con los históricos incluidos. No hay botón público para gastar tu cuota ni entrenar repetidamente.
+
+Si agregas un proceso privado de actualización en un despliegue futuro, configura sus credenciales en **App settings → Secrets** (o **Advanced settings → Secrets** al desplegar):
+
+```toml
+SOCCERS_API_KEY = "PEGA_TU_CLAVE_PRIVADA"
+FOOTBALL_DATA_TOKEN = "PEGA_TU_TOKEN_PRIVADO"
+SOCCERS_DAILY_BUDGET = "90"
+```
+
+No subas `.streamlit/secrets.toml` al repositorio. Las variables de raíz en los secretos de Streamlit están disponibles en el servidor como variables de entorno. La guía oficial: <https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management>.
+
+**Persistencia:** SQLite y los modelos ignorados no se publican al hacer `git push`. Un hosting que reinicie su disco puede perderlos. Para una app pública con datos actuales persistentes hace falta preparar un despliegue que conserve la base o conectar un PostgreSQL privado; esta entrega no presupone que el disco de un hosting gratuito sea duradero. Nunca soluciones esto subiendo una base privada con claves o respuestas de proveedores a GitHub.
+
+## 5. Comprobación antes de subir cambios
+
+```powershell
+.\.venv\Scripts\python.exe scripts/check_secrets.py
+git status --short
+git diff --cached --stat
+```
+
+El proyecto excluye archivos privados conocidos y usa cabeceras HTTPS. Aun así, tu computador, cuenta GitHub y cuenta del hosting deben estar protegidos. Si expones una clave, revócala y genera otra en el panel correspondiente. Eliminar el archivo del último commit no elimina las versiones anteriores.

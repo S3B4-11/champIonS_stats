@@ -1,0 +1,92 @@
+{
+  "created_at": "2026-12-08T03:44:50.184664+00:00",
+  "validation_start": "2023-03-07T00:00:00+00:00",
+  "test_start": "2024-12-11T00:00:00+00:00",
+  "last_result": "2026-05-30T00:00:00+00:00",
+  "fitting_policy": "Parámetros entrenados antes de validation_start; sin refit sobre prueba.",
+  "features_policy": "Historial móvil actualizado solo con resultados de días anteriores.",
+  "targets": {
+    "goals": {
+      "active": true,
+      "selected": "poisson_regression",
+      "train_matches": 723,
+      "validation_matches": 245,
+      "test_matches": 279,
+      "validation_deviance": {
+        "rolling_baseline": 1.3414131464894334,
+        "poisson_regression": 1.2825525526608819,
+        "hist_gradient_boosting": 1.4180106294941703
+      },
+      "test": {
+        "n_matches": 279,
+        "mae_per_team": 1.0889721766821392,
+        "mae_total": 1.4997426552051567,
+        "poisson_deviance": 1.3065665637679615,
+        "interval80_total_coverage": 0.9175627240143369
+      },
+      "baseline_test": {
+        "n_matches": 279,
+        "mae_per_team": 1.1379961067655961,
+        "mae_total": 1.5551486605091442,
+        "poisson_deviance": 1.3731208213268324,
+        "interval80_total_coverage": 0.9139784946236559
+      },
+      "context_features": [],
+      "rho": 0.11441932157556324,
+      "result_test": {
+        "n_matches": 279,
+        "accuracy_1x2": 0.5519713261648745,
+        "log_loss_1x2": 0.9428351031756824,
+        "brier_1x2_sum": 0.5575837862719991,
+        "accuracy_over_2_5": 0.6738351254480287,
+        "accuracy_btts": 0.5591397849462365
+      },
+      "baseline_result_test": {
+        "n_matches": 279,
+        "accuracy_1x2": 0.5519713261648745,
+        "log_loss_1x2": 0.9833038093406593,
+        "brier_1x2_sum": 0.5863854855769547,
+        "accuracy_over_2_5": 0.6415770609318996,
+        "accuracy_btts": 0.5698924731182796
+      }
+    },
+    "corners": {
+      "active": false,
+      "reason": "Históricos completos insuficientes",
+      "train_matches": 0,
+      "validation_matches": 0,
+      "test_matches": 0
+    },
+    "yellow_cards": {
+      "active": false,
+      "reason": "Históricos completos insuficientes",
+      "train_matches": 0,
+      "validation_matches": 0,
+      "test_matches": 0
+    },
+    "red_cards": {
+      "active": false,
+      "reason": "Históricos completos insuficientes",
+      "train_matches": 0,
+      "validation_matches": 0,
+      "test_matches": 0
+    },
+    "shots": {
+      "active": false,
+      "reason": "Históricos completos insuficientes",
+      "train_matches": 0,
+      "validation_matches": 0,
+      "test_matches": 0
+    },
+    "shots_on_target": {
+      "active": false,
+      "reason": "Históricos completos insuficientes",
+      "train_matches": 0,
+      "validation_matches": 0,
+      "test_matches": 0
+    }
+  },
+  "model_id": "c5a706545814d9d5",
+  "scope": "Evaluación inicial: resultados abiertos de Champions, sin estadísticas detalladas ni contexto de APIs.",
+  "sample_file": "data/sample_champions.csv"
+}
