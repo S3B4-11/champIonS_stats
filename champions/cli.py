@@ -271,7 +271,17 @@ def main(argv=None):
             result = predict(bundle, matches, fixture, store)
             store.save_prediction(args.match_id, bundle.report["model_id"], result)
             write_json(f"reports/local/prediction_{args.match_id}.json", result)
-        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        display = result
+        if args.command in {"train", "demo"}:
+            # El detalle completo queda en el artefacto y en evaluation.json, sin inundar CMD.
+            display = {
+                **result,
+                "targets": {
+                    name: {key: value for key, value in entry.items() if key != "backtest"}
+                    for name, entry in result["targets"].items()
+                },
+            }
+        print(json.dumps(display, ensure_ascii=False, indent=2, allow_nan=False))
         if args.command == "sync":
             if not sync_has_data(result):
                 print(

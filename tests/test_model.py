@@ -42,6 +42,18 @@ def test_full_training_reports_all_targets_and_predicts_only_future(history):
         assert target["active"]
         assert target["test_matches"] >= 20
         assert np.isfinite(target["test"]["mae_total"])
+        records = target["backtest"]
+        assert len(records) == target["test_matches"]
+        assert all(
+            pd.Timestamp(r["date"]) >= pd.Timestamp(bundle.report["test_start"]) for r in records
+        )
+        mae = np.mean([abs(r["actual_total"] - r["expected_total"]) for r in records])
+        assert mae == pytest.approx(target["test"]["mae_total"])
+    records = bundle.report["targets"]["goals"]["backtest"]
+    accuracy = np.mean([r["correct"] for r in records])
+    assert accuracy == pytest.approx(
+        bundle.report["targets"]["goals"]["result_test"]["accuracy_1x2"]
+    )
     future = history.date.max() + pd.Timedelta(days=7)
     fixture = {
         "id": match_id("CL", str(future), "alpha", "beta"),

@@ -17,6 +17,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
+from champions.evaluation import backtest_records
 from champions.features import fixture_features, prepare_features
 from champions.probability import fit_rho, markets, result_metrics, score_matrix
 from champions.schema import LABELS, TARGETS, now_utc
@@ -195,7 +196,7 @@ def train(matches: pd.DataFrame, store=None, minimum_matches=120) -> Bundle:
         vy, _, _ = paired(val_rows, val_rows[target])
         vp, _, _ = paired(val_rows, model.predict(val_rows))
         model.radius = radii(vy, vp)
-        ty, _, _ = paired(test_rows, test_rows[target])
+        ty, test_ids, _ = paired(test_rows, test_rows[target])
         tp, _, _ = paired(test_rows, model.predict(test_rows))
         baseline = candidates["rolling_baseline"]
         bv, _, _ = paired(val_rows, np.clip(baseline.predict(val_rows[columns]), 0.01, 100))
@@ -214,6 +215,15 @@ def train(matches: pd.DataFrame, store=None, minimum_matches=120) -> Bundle:
             target_report["rho"] = rho
             target_report["result_test"] = result_metrics(ty, tp, rho)
             target_report["baseline_result_test"] = result_metrics(ty, bt)
+        target_report["backtest"] = backtest_records(
+            test_rows,
+            ty,
+            tp,
+            test_ids,
+            intervals(tp, model.radius),
+            target,
+            rho if target == "goals" else 0,
+        )
         report["targets"][target] = target_report
         models[target] = model
     if "goals" not in models:

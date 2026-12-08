@@ -97,6 +97,8 @@ Consulta [docs/CLAVES_Y_EJECUCION.md](docs/CLAVES_Y_EJECUCION.md) para instrucci
 
 ## Modelo y evaluación
 
+Abre **Evaluación** para ver aciertos/fallos 1X2, comparación con referencia, errores por estadística y prueba partido por partido descargable. La probabilidad mostrada para un encuentro no es el porcentaje global de acierto. Ver [cómo medir el acierto](docs/COMO_MEDIR_ACIERTO.md). Tras actualizar el código, ejecuta `ENTRENAR_MODELO.bat` para generar el nuevo detalle usando tus datos existentes, sin consultar APIs.
+
 - Variables de forma con ventanas móviles, fuerza Elo, localía, sede neutral y días desde el último partido **conocido**. Se beneficia de resultados de ligas nacionales además de Champions.
 - Se comparan medias móviles, regresión Poisson y `HistGradientBoostingRegressor` con pérdida Poisson. Cada objetivo elige su modelo con datos de validación.
 - Partición cronológica por fechas de Champions: 60 % entrenamiento, 20 % validación, 20 % prueba. Ningún partido del mismo día alimenta las variables de otro ese día.

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from datetime import timedelta
+from html import escape
 
 import altair as alt
 import numpy as np
@@ -10,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from champions.config import ROOT, database_path
+from champions.evaluation import reliability_table, wilson_interval
 from champions.model import Bundle, predict, train
 from champions.probability import score_matrix
 from champions.providers import coverage_report
@@ -23,12 +26,20 @@ st.markdown(
 .block-container {max-width: 1220px; padding-top: 2.6rem;}
 h1 {font-weight: 760; letter-spacing: -1.7px;}
 h2, h3 {letter-spacing: -.5px;}
-[data-testid="stMetric"] {background: white; padding: 18px 20px; border: 1px solid #E1E7F2;
+[data-testid="stAppViewContainer"] {background: #0C1423; color: #E7EDF6;}
+[data-testid="stHeader"] {background: #0C1423;}
+[data-testid="stMetric"] {background: #172338; padding: 18px 20px; border: 1px solid #2B3B55;
  border-radius: 14px;}
-[data-testid="stSidebar"] {background: #EEF2FA;}
-.eyebrow {color:#2848CF; font-size:12px; font-weight:700; letter-spacing:2px;}
-.subtitle {color:#64718B; max-width:760px; font-size:17px; margin-bottom:24px;}
-.footer {color:#78839B; font-size:12px; margin-top:40px; border-top:1px solid #DEE5F1;
+[data-testid="stSidebar"] {background: #111D30;}
+.eyebrow {color:#62B8FF; font-size:12px; font-weight:700; letter-spacing:2px;}
+.subtitle {color:#A4B4CC; max-width:760px; font-size:17px; margin-bottom:24px;}
+.team-match {display:flex; align-items:center; gap:16px; padding:18px;
+ background:#172338; border:1px solid #2B3B55; border-radius:16px; margin:16px 0;}
+.team-badge {display:inline-flex; align-items:center; justify-content:center; min-width:48px;
+ height:48px; padding:4px; border-radius:14px; background:#203C5C; color:#8ACFFF; font-weight:800;}
+.team-name {font-size:21px; font-weight:750;}
+.team-versus {color:#91A4BF; padding:0 10px;}
+.footer {color:#A4B4CC; font-size:12px; margin-top:40px; border-top:1px solid #2B3B55;
  padding-top:18px;}
 </style>
 """,
@@ -50,12 +61,23 @@ def load_project(db_path: str, db_modified: float, model_modified: float):
 
 
 def predict_view(bundle, matches, fixture, store, simulation=False):
+    scope = "simulation" if simulation else "upcoming"
+    widget_id = f"{scope}_{fixture['id']}"
     try:
         result = predict(bundle, matches, fixture, store)
     except ValueError as error:
         st.info(str(error))
         return
-    st.subheader(f"{fixture['home'].title()} · {fixture['away'].title()}")
+    home_name, away_name = fixture["home"].title(), fixture["away"].title()
+    home_initials = "".join(w[0] for w in home_name.split()[:3])
+    away_initials = "".join(w[0] for w in away_name.split()[:3])
+    st.markdown(
+        f'<div class="team-match"><span class="team-badge">{escape(home_initials)}</span>'
+        f'<span class="team-name">{escape(home_name)}</span><span class="team-versus">vs</span>'
+        f'<span class="team-badge">{escape(away_initials)}</span>'
+        f'<span class="team-name">{escape(away_name)}</span></div>',
+        unsafe_allow_html=True,
+    )
     label = "Simulación de un cruce" if simulation else "Partido programado"
     date = pd.Timestamp(fixture["date"]).tz_convert("America/Santiago")
     st.caption(f"{label} · {date:%d/%m/%Y %H:%M} (Chile) · 90 minutos + descuentos")
@@ -71,6 +93,7 @@ def predict_view(bundle, matches, fixture, store, simulation=False):
     ):
         col.metric(title, f"{markets[key]:.1%}")
     st.caption("Probabilidades estimadas del resultado a los 90 minutos. No equivalen a certeza.")
+    st.caption("El rendimiento histórico del modelo se consulta en la pestaña Evaluación.")
     left, right = st.columns([1.5, 1])
     with left:
         st.markdown("**Estadísticas estimadas**")
@@ -133,6 +156,7 @@ def predict_view(bundle, matches, fixture, store, simulation=False):
             )
             .properties(height=300),
             width="stretch",
+            key=f"score_matrix_{widget_id}",
         )
         st.caption(
             "Se muestran marcadores de 0 a 6. Las probabilidades incluyen también la cola mayor."
@@ -168,13 +192,12 @@ def predict_view(bundle, matches, fixture, store, simulation=False):
                 "snapshots históricos previos suficientes. No aplica penalizaciones inventadas."
             )
     # Solo el pronóstico; nunca exportamos la base, snapshots remotos o variables de entorno.
-    import json
-
     st.download_button(
         "Descargar pronóstico JSON",
         json.dumps(result, ensure_ascii=False, indent=2),
         file_name="pronostico_champions.json",
         mime="application/json",
+        key=f"forecast_download_{widget_id}",
     )
 
 
@@ -197,7 +220,8 @@ with st.sidebar:
     st.divider()
     st.markdown("**Estado de los datos**")
     st.write(f"{len(finished):,} resultados cargados")
-    st.write(f"{len(bundle.models)}/{len(TARGETS)} objetivos con modelo")
+    st.write(f"{len(bundle.models)}/{len(TARGETS)} objetivos entrenados")
+    st.caption("Consulta el rendimiento de cada objetivo en Evaluación.")
     st.caption("Último resultado: " + str(finished.date.max().date()))
     st.divider()
     st.caption(
@@ -290,10 +314,57 @@ with evaluation_tab:
     )
     goal = r["targets"]["goals"]
     result = goal["result_test"]
+    reference = goal["baseline_result_test"]
+    total = int(result["n_matches"])
+    correct = round(result["accuracy_1x2"] * total)
+    low, high = wilson_interval(correct, total)
     cols = st.columns(3)
-    cols[0].metric("Acierto 1X2 en prueba", f"{result['accuracy_1x2']:.1%}")
+    cols[0].metric(
+        "Acierto 1X2 en prueba",
+        f"{result['accuracy_1x2']:.1%}",
+        delta=f"{100 * (result['accuracy_1x2'] - reference['accuracy_1x2']):+.1f} puntos frente a referencia",
+    )
     cols[1].metric("Log loss 1X2", f"{result['log_loss_1x2']:.3f}")
     cols[2].metric("Partidos de prueba", result["n_matches"])
+    st.write(
+        f"**Acertó {correct} de {total} resultados** y falló {total - correct}. "
+        "Se elige local, empate o visitante según la mayor probabilidad del modelo."
+    )
+    st.caption(
+        f"Intervalo Wilson nominal 95 % del acierto: {low:.1%}–{high:.1%}. "
+        "Es un resumen de esta muestra; no garantiza el rendimiento futuro ni corrige "
+        "toda la dependencia temporal entre partidos."
+    )
+    st.info(
+        "Una probabilidad de 66 % para un partido no es un 66 % de acierto global. "
+        "El acierto histórico se mide en partidos de prueba; goles, córners y tarjetas "
+        "se evalúan además por su error en unidades."
+    )
+    comparisons = pd.DataFrame(
+        [
+            {
+                "Método": "Modelo seleccionado",
+                "Acierto 1X2": result["accuracy_1x2"],
+                "Log loss": result["log_loss_1x2"],
+                "Brier (0–2)": result["brier_1x2_sum"],
+            },
+            {
+                "Método": "Referencia de medias móviles",
+                "Acierto 1X2": reference["accuracy_1x2"],
+                "Log loss": reference["log_loss_1x2"],
+                "Brier (0–2)": reference["brier_1x2_sum"],
+            },
+        ]
+    )
+    st.dataframe(
+        comparisons,
+        hide_index=True,
+        width="stretch",
+        column_config={"Acierto 1X2": st.column_config.NumberColumn(format="percent")},
+    )
+    extra = st.columns(2)
+    extra[0].metric("Acierto: más/menos de 2,5 goles", f"{result['accuracy_over_2_5']:.1%}")
+    extra[1].metric("Acierto: ambos marcan", f"{result['accuracy_btts']:.1%}")
     st.caption(
         "1X2 = local/empate/visitante. Menor log loss y menor MAE son mejores. "
         "Estos resultados históricos no garantizan el rendimiento futuro."
@@ -314,6 +385,108 @@ with evaluation_tab:
         else:
             rows.append({"Objetivo": LABELS[key], "Modelo": "Pendiente de históricos"})
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    st.markdown("**Cómo leer el error de las estadísticas**")
+    st.write(
+        "Si el MAE total de córners es 2,1, el pronóstico se desvió en promedio 2,1 córners "
+        "del total real. Es un ejemplo de interpretación: tu valor aparece en la tabla. "
+        "Menor error es mejor. Un intervalo muy amplio puede cubrir muchos resultados "
+        "sin ser preciso; compara también su amplitud y el MAE."
+    )
+    st.caption(
+        "Las rojas son poco frecuentes: acertar muchos ceros no demuestra que el modelo "
+        "identifique bien los partidos con expulsiones."
+    )
+    st.markdown("**Comprobar partido por partido**")
+    objectives = [t for t, entry in r["targets"].items() if entry.get("active")]
+    objective = st.selectbox(
+        "Estadística de la prueba",
+        objectives,
+        format_func=lambda t: LABELS[t],
+        key="evaluation_objective",
+    )
+    records = r["targets"][objective].get("backtest", [])
+    if records:
+        detail = pd.DataFrame(records)
+        observed = pd.DataFrame(
+            {
+                "Fecha": pd.to_datetime(detail.date, utc=True).dt.strftime("%d/%m/%Y"),
+                "Local": detail.home.str.title(),
+                "Visitante": detail.away.str.title(),
+                "Real local": detail.actual_home,
+                "Real visitante": detail.actual_away,
+                "Estimado local": detail.expected_home.round(2),
+                "Estimado visitante": detail.expected_away.round(2),
+                "Total real": detail.actual_total,
+                "Total estimado": detail.expected_total.round(2),
+                "Error total": (detail.actual_total - detail.expected_total).abs().round(2),
+            }
+        )
+        if objective == "goals":
+            names = {"home": "Local", "draw": "Empate", "away": "Visitante"}
+            observed["Pronóstico 1X2"] = detail.prediction.map(names)
+            observed["Resultado real"] = detail.observed.map(names)
+            observed["Acertó 1X2"] = detail.correct
+        st.dataframe(observed, hide_index=True, width="stretch")
+        st.download_button(
+            "Descargar prueba por partido (CSV)",
+            observed.to_csv(index=False),
+            file_name=f"prueba_{objective}.csv",
+            mime="text/csv",
+            key=f"evaluation_csv_{objective}",
+        )
+        st.caption(
+            "Prueba histórica reconstruida con información de días anteriores. "
+            "No equivale a un registro de pronósticos publicados antes de los encuentros."
+        )
+    else:
+        st.info(
+            "Tu modelo guardado es anterior al detalle por partido. Actualiza el código y "
+            "ejecuta el entrenamiento para generar esta tabla; las métricas anteriores "
+            "siguen visibles arriba."
+        )
+    goal_records = goal.get("backtest", [])
+    if goal_records:
+        with st.expander("¿Las probabilidades coinciden con lo que ocurrió?"):
+            reliability = reliability_table(goal_records)
+            line = (
+                alt.Chart(pd.DataFrame({"x": [0, 1], "y": [0, 1]}))
+                .mark_line(color="#91A4BF", strokeDash=[4, 4])
+                .encode(x="x:Q", y="y:Q")
+            )
+            dots = (
+                alt.Chart(reliability)
+                .mark_circle(size=100, color="#62B8FF")
+                .encode(
+                    x=alt.X(
+                        "probabilidad_media:Q",
+                        title="Probabilidad del favorito",
+                        scale=alt.Scale(domain=[0, 1]),
+                    ),
+                    y=alt.Y(
+                        "acierto_observado:Q",
+                        title="Acierto observado",
+                        scale=alt.Scale(domain=[0, 1]),
+                    ),
+                    tooltip=[
+                        "partidos",
+                        alt.Tooltip("probabilidad_media:Q", format=".1%"),
+                        alt.Tooltip("acierto_observado:Q", format=".1%"),
+                    ],
+                )
+            )
+            st.altair_chart(line + dots, width="stretch", key="reliability_chart")
+            st.caption(
+                "Cada punto agrupa partidos por probabilidad del favorito. Por debajo de "
+                "la diagonal, el modelo mostró más confianza que aciertos en ese grupo. "
+                "Grupos pequeños pueden variar mucho."
+            )
+    st.download_button(
+        "Descargar informe de evaluación (JSON)",
+        json.dumps(r, ensure_ascii=False, indent=2),
+        file_name="evaluacion_modelo.json",
+        mime="application/json",
+        key="evaluation_report_download",
+    )
     with st.expander("Informe completo"):
         st.json(bundle.report)
 
