@@ -1,0 +1,227 @@
+{
+  "protocol": "Variantes predefinidas; validación interna, 3 ventanas y holdout; sin activar modelos.",
+  "n_finished": 1247,
+  "folds": [
+    {
+      "kind": "rolling",
+      "validation_start": "2021-04-13 00:00:00+00:00",
+      "test_start": "2022-03-16 00:00:00+00:00",
+      "stop_before": "2023-03-07 00:00:00+00:00",
+      "models": {
+        "actual": "poisson_regression",
+        "cara_a_cara": "poisson_regression",
+        "recencia_365": "poisson_regression"
+      },
+      "metrics": {
+        "actual": {
+          "n": 119,
+          "accuracy": 0.5714285714285714,
+          "log_loss": 0.9260651875949747
+        },
+        "cara_a_cara": {
+          "n": 119,
+          "accuracy": 0.5714285714285714,
+          "log_loss": 0.923557461633194
+        },
+        "recencia_365": {
+          "n": 119,
+          "accuracy": 0.5546218487394958,
+          "log_loss": 0.9285963042076758
+        },
+        "clasificador_1x2": {
+          "n": 119,
+          "accuracy": 0.5798319327731093,
+          "log_loss": 0.9508391005897839
+        },
+        "mezcla_50_50": {
+          "n": 119,
+          "accuracy": 0.5882352941176471,
+          "log_loss": 0.9252833778047962
+        }
+      }
+    },
+    {
+      "kind": "rolling",
+      "validation_start": "2022-03-16 00:00:00+00:00",
+      "test_start": "2023-03-07 00:00:00+00:00",
+      "stop_before": "2024-02-20 00:00:00+00:00",
+      "models": {
+        "actual": "poisson_regression",
+        "cara_a_cara": "poisson_regression",
+        "recencia_365": "poisson_regression"
+      },
+      "metrics": {
+        "actual": {
+          "n": 121,
+          "accuracy": 0.6033057851239669,
+          "log_loss": 0.9118590987164462
+        },
+        "cara_a_cara": {
+          "n": 121,
+          "accuracy": 0.6033057851239669,
+          "log_loss": 0.9124029149661028
+        },
+        "recencia_365": {
+          "n": 121,
+          "accuracy": 0.6115702479338843,
+          "log_loss": 0.9109471276007975
+        },
+        "clasificador_1x2": {
+          "n": 121,
+          "accuracy": 0.5950413223140496,
+          "log_loss": 0.9447187759932036
+        },
+        "mezcla_50_50": {
+          "n": 121,
+          "accuracy": 0.5950413223140496,
+          "log_loss": 0.9197873952886624
+        }
+      }
+    },
+    {
+      "kind": "rolling",
+      "validation_start": "2023-03-07 00:00:00+00:00",
+      "test_start": "2024-02-20 00:00:00+00:00",
+      "stop_before": "2024-12-11 00:00:00+00:00",
+      "models": {
+        "actual": "poisson_regression",
+        "cara_a_cara": "poisson_regression",
+        "recencia_365": "poisson_regression"
+      },
+      "metrics": {
+        "actual": {
+          "n": 124,
+          "accuracy": 0.532258064516129,
+          "log_loss": 0.964469524975326
+        },
+        "cara_a_cara": {
+          "n": 124,
+          "accuracy": 0.532258064516129,
+          "log_loss": 0.968939022072572
+        },
+        "recencia_365": {
+          "n": 124,
+          "accuracy": 0.532258064516129,
+          "log_loss": 0.9645405846563174
+        },
+        "clasificador_1x2": {
+          "n": 124,
+          "accuracy": 0.5564516129032258,
+          "log_loss": 0.9597581604170484
+        },
+        "mezcla_50_50": {
+          "n": 124,
+          "accuracy": 0.5564516129032258,
+          "log_loss": 0.9571699862801646
+        }
+      }
+    },
+    {
+      "kind": "holdout",
+      "validation_start": "2023-03-07 00:00:00+00:00",
+      "test_start": "2024-12-11 00:00:00+00:00",
+      "stop_before": null,
+      "models": {
+        "actual": "poisson_regression",
+        "cara_a_cara": "poisson_regression",
+        "recencia_365": "poisson_regression"
+      },
+      "metrics": {
+        "actual": {
+          "n": 279,
+          "accuracy": 0.5519713261648745,
+          "log_loss": 0.9428351031756824
+        },
+        "cara_a_cara": {
+          "n": 279,
+          "accuracy": 0.5483870967741935,
+          "log_loss": 0.9456220900971697
+        },
+        "recencia_365": {
+          "n": 279,
+          "accuracy": 0.5483870967741935,
+          "log_loss": 0.9432727069724611
+        },
+        "clasificador_1x2": {
+          "n": 279,
+          "accuracy": 0.5913978494623656,
+          "log_loss": 0.9537850949864444
+        },
+        "mezcla_50_50": {
+          "n": 279,
+          "accuracy": 0.5770609318996416,
+          "log_loss": 0.9415785264595139
+        }
+      }
+    }
+  ],
+  "conclusions": {
+    "cara_a_cara": {
+      "rolling_windows_won": 0,
+      "rolling_delta_95_ci_by_day": [
+        -0.008152729238241915,
+        0.008108657437925729
+      ],
+      "holdout_delta_accuracy": -0.0035842293906810374,
+      "holdout_delta_95_ci_by_day": [
+        -0.012605373379635767,
+        0.0
+      ],
+      "evidence_gate_passed": false,
+      "activated": false
+    },
+    "recencia_365": {
+      "rolling_windows_won": 1,
+      "rolling_delta_95_ci_by_day": [
+        -0.020840204485488126,
+        0.015000375375375373
+      ],
+      "holdout_delta_accuracy": -0.0035842293906810374,
+      "holdout_delta_95_ci_by_day": [
+        -0.011674291707198444,
+        0.0
+      ],
+      "evidence_gate_passed": false,
+      "activated": false
+    },
+    "clasificador_1x2": {
+      "rolling_windows_won": 2,
+      "rolling_delta_95_ci_by_day": [
+        -0.015235312635265416,
+        0.03313253012048193
+      ],
+      "holdout_delta_accuracy": 0.03942652329749108,
+      "holdout_delta_95_ci_by_day": [
+        0.0076045627376425855,
+        0.07074470974189621
+      ],
+      "evidence_gate_passed": false,
+      "activated": false
+    },
+    "mezcla_50_50": {
+      "rolling_windows_won": 2,
+      "rolling_delta_95_ci_by_day": [
+        -0.007066628125451654,
+        0.0311528686028964
+      ],
+      "holdout_delta_accuracy": 0.02508960573476704,
+      "holdout_delta_95_ci_by_day": [
+        -7.961783439489994e-05,
+        0.053517999064983605
+      ],
+      "evidence_gate_passed": false,
+      "activated": false
+    }
+  },
+  "scope": "Solo el conjunto leído. No se atribuye esta precisión a otro dataset.",
+  "caution": "La comparación final de alternativas es retrospectiva; requiere confirmación futura.",
+  "production_model_modified": false,
+  "dataset_sha256": "9e538ccb105514fe1f78fd5e66d5a648c87931952b8ade4c9c29388140111748",
+  "production_artifact_unchanged": true,
+  "dataset": "data/sample_champions.csv (OpenFootball CC0)",
+  "versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0"
+  }
+}
