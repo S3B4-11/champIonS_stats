@@ -46,3 +46,22 @@ python research/compare_accuracy.py --data reports/local/datos_para_evaluar.csv
 ```
 
 El resultado se guarda en `reports/local/accuracy_study.json`. No reutilizar el informe público para anunciar la precisión de otro conjunto, ni elegir cambios de producción solo por el mejor porcentaje de esta comparación. Una eventual activación requiere estudiar los datos reales y confirmar con fechas posteriores.
+
+## Conteos y actualización periódica
+
+Se añaden dos estudios aislados, ejecutables desde la raíz del repositorio:
+
+```bash
+python -m research.compare_counts --data reports/local/datos_para_evaluar.csv
+python -m research.compare_refresh --data reports/local/datos_para_evaluar.csv
+```
+
+El primero compara, por objetivo, la selección actual con selección por MAE total de validación, referencia móvil, mayor recencia y cara a cara de la estadística. En las variables cara a cara se conservan hasta cinco encuentros previos y se excluyen encuentros con estadísticas incompletas para ambos equipos, sin sustituir valores ausentes por ceros. Las tres ventanas anteriores usan fechas con esa estadística disponibles antes de la prueba final (cortes de entrenamiento/validación/prueba 40/55/70 %, 55/70/85 % y 70/85/100 %). La prueba final conserva exactamente los cortes globales del modelo actual. No compara objetivos en muestras diferentes para favorecer una variante.
+
+La actualización periódica ensaya una frecuencia fija trimestral UTC. Para cada trimestre se reservan las últimas veinte fechas anteriores conocidas de Champions para selección y calibración; el ajuste de parámetros termina antes de esas fechas. Pronostica el trimestre usando solo forma de días anteriores y sin reajustar parámetros con los resultados del mismo trimestre. Las ventanas de contraste son las anteriores; para 1X2 se conservan las del primer estudio.
+
+Se reportan errores por equipo/total, desviación Poisson, cobertura y amplitud de intervalos; para goles también acierto 1X2 y log loss. El bootstrap conserva juntos los partidos del mismo día. Los conteos incorporan además un límite unilateral conservador de la reducción de MAE para la familia de 24 comparaciones (seis objetivos por cuatro alternativas). No elimina dependencia entre días ni convierte esta búsqueda retrospectiva en una confirmación prospectiva.
+
+**Superar el filtro de reducción de MAE no autoriza una activación:** reducir el error medio de rojas puede empeorar la estimación de conteos raros. Hay que comprobar también desviación Poisson, amplitud de intervalos, tamaño práctico de la ventaja y rendimiento en períodos anteriores. Los scripts siempre dejan `activated=False`; ningún informe sustituye modelos de producción. No se activa una variante por un porcentaje final aislado.
+
+Los datos e informes de una cuenta de API permanecen fuera de Git. El único resultado distribuido con este repositorio sigue siendo el de la muestra pública de OpenFootball; no extrapolarlo a otra instalación.
