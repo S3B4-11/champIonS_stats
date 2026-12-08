@@ -23,3 +23,25 @@ jobs:
       - run: python scripts/check_secrets.py
       - run: python -m ruff check .
       - run: python -m pytest -q
+
+  windows-setup:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Detect Python when the launcher falsely returns success
+        shell: pwsh
+        run: |
+          $launcherStub = Join-Path $env:RUNNER_TEMP 'champions-launcher-stub'
+          New-Item -ItemType Directory -Force $launcherStub | Out-Null
+          $stubFile = Join-Path $launcherStub 'py.cmd'
+          [System.IO.File]::WriteAllLines($stubFile, @('@echo off', 'echo [ERROR] No runtime installed that matches 3.12.', 'exit /b 0'))
+          $env:PATH = "$launcherStub;$env:PATH"
+          cmd /c CONFIGURAR_WINDOWS.bat --check-python
+          if ($LASTEXITCODE -ne 0) { throw 'Windows setup failed to detect the real interpreter' }
+          if (-not (Test-Path '.venv/Scripts/python.exe')) { throw 'Virtual environment was not created' }

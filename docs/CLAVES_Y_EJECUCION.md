@@ -10,6 +10,20 @@ Si ya escribiste tus claves en un `.env` creado por error en `C:\Users\Sebastian
 
 ## 1. En tu computador
 
+### Si aparece «No runtime installed that matches 3.12»
+
+Tienes el lanzador/gestor de Python, pero no encuentra el intérprete 3.12. El configurador actualizado comprueba intérpretes 3.12, 3.13 y 3.11 ejecutando código real; no se basa solo en `--version`.
+
+Si no tienes ninguna de esas versiones, en **Símbolo del sistema** ejecuta:
+
+```bat
+py install 3.12
+```
+
+Es el comando del Python Install Manager para instalar ese intérprete. Espera a que termine, cierra la ventana anterior del configurador y abre `CONFIGURAR_WINDOWS.bat` de nuevo. No necesitas desinstalar otra versión ni introducir claves para instalar Python. Referencia: [Python en Windows](https://docs.python.org/3.14/using/windows.html).
+
+Si el configurador informa que un `.venv` existente es incompatible, renombra únicamente esa carpeta como `.venv_anterior` y vuelve a configurarlo. Conserva el archivo `.env`. El instalador no elimina entornos ni claves automáticamente.
+
 Dentro de la carpeta descargada `champIonS_stats`, después de instalar las dependencias:
 
 ```powershell
