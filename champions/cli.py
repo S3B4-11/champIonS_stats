@@ -59,24 +59,63 @@ def season_ids(catalog: dict, count: int) -> list[str]:
 def sync(store: Store, args) -> list[dict]:
     reports = []
     if args.provider in {"soccers", "both"}:
-        client = SoccersAPI(store)
+        client = None
         try:
+            client = SoccersAPI(store)
+            access = client.access()
+            if not access["champions_enabled"]:
+                raise ProviderError(
+                    "soccersapi: Champions masculina (539) no aparece entre las "
+                    "competiciones habilitadas. Revisa Leagues en tu panel.",
+                    reason_code="competition_not_allowed",
+                )
             ids = (
                 args.season_ids.split(",")
                 if args.season_ids
                 else season_ids(client.league(), args.history_seasons)
             )
-            reports.append(client.sync(ids, args.context_matches))
+            reports.append({"ok": True, **client.sync(ids, args.context_matches)})
+        except (CredentialError, ProviderError, ValueError, RuntimeError) as error:
+            reports.append(sync_failure("soccersapi", error))
         finally:
-            client.close()
+            if client is not None:
+                client.close()
     if args.provider in {"football-data", "both"}:
-        client = FootballData(store)
+        client = None
         try:
+            client = FootballData(store)
             for competition in args.competitions.split(","):
-                reports.append(client.sync(competition.strip(), args.season))
+                code = competition.strip()
+                try:
+                    reports.append({"ok": True, **client.sync(code, args.season)})
+                except (CredentialError, ProviderError, ValueError, RuntimeError) as error:
+                    reports.append(
+                        {**sync_failure("football-data.org", error), "competition": code}
+                    )
+        except (CredentialError, ProviderError, ValueError, RuntimeError) as error:
+            reports.append(sync_failure("football-data.org", error))
         finally:
-            client.close()
+            if client is not None:
+                client.close()
     return reports
+
+
+def sync_failure(provider: str, error: Exception) -> dict:
+    safe = isinstance(error, (CredentialError, ProviderError))
+    return {
+        "ok": False,
+        "provider": provider,
+        "reason": str(error) if safe else "No se pudo completar la importación de este recurso.",
+        "reason_code": getattr(error, "reason_code", None) or getattr(error, "code", None),
+    }
+
+
+def sync_has_data(reports: list[dict]) -> bool:
+    return any(
+        r.get("ok")
+        and (r.get("matches", 0) > 0 or any(s.get("matches", 0) > 0 for s in r.get("seasons", [])))
+        for r in reports
+    )
 
 
 def audit(store: Store) -> dict:
@@ -89,6 +128,14 @@ def audit(store: Store) -> dict:
         try:
             client = cls(store)
             if name == "soccersapi":
+                access = client.access()
+                if not access["champions_enabled"]:
+                    report[name] = {
+                        "ok": False,
+                        "access": access,
+                        "reason": "Champions masculina (539) no está habilitada en la cuenta.",
+                    }
+                    continue
                 catalog = client.league()
                 ids = season_ids(catalog, 2)
                 seasons = []
@@ -104,6 +151,7 @@ def audit(store: Store) -> dict:
                     )
                 report[name] = {
                     "ok": True,
+                    "access": access,
                     "seasons": seasons,
                     "context": "Bajas y cuotas requieren sync --context-matches N.",
                 }
@@ -137,6 +185,7 @@ def main(argv=None):
     sub.add_parser("setup", help="Crear .env privado sin sobrescribirlo")
     sub.add_parser("diagnose", help="Revisar .env sin mostrar claves ni consultar APIs")
     sub.add_parser("audit", help="Comprobar ambas APIs sin imprimir sus claves")
+    sub.add_parser("soccers-access", help="Listar las competiciones habilitadas sin mostrar claves")
     sub.add_parser("coverage", help="Cobertura real de los datos cargados")
     sub.add_parser("demo", help="Cargar históricos CC0 incluidos y entrenar sin claves")
     op = sub.add_parser("openfootball", help="Descargar históricos CC0 de Champions")
@@ -183,6 +232,12 @@ def main(argv=None):
         if args.command == "audit":
             result = audit(store)
             write_json("reports/local/api_audit.json", result)
+        elif args.command == "soccers-access":
+            client = SoccersAPI(store)
+            try:
+                result = client.access()
+            finally:
+                client.close()
         elif args.command == "coverage":
             result = coverage_report(store.matches())
         elif args.command == "openfootball":
@@ -217,6 +272,18 @@ def main(argv=None):
             store.save_prediction(args.match_id, bundle.report["model_id"], result)
             write_json(f"reports/local/prediction_{args.match_id}.json", result)
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        if args.command == "sync":
+            if not sync_has_data(result):
+                print(
+                    "Ningún proveedor seleccionado entregó partidos. Revisa los errores.",
+                    file=sys.stderr,
+                )
+                sys.exit(2)
+            if any(not r.get("ok") for r in result):
+                print(
+                    "Actualización parcial: se conservaron los datos disponibles. "
+                    "Los recursos rechazados se indican arriba."
+                )
         if args.command == "audit" and not all(
             result[name]["ok"] for name in ("soccersapi", "football-data.org")
         ):

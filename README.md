@@ -56,6 +56,8 @@ Comprueba los accesos, descarga históricos y actualiza los datos:
 
 `audit` muestra únicamente estado y cobertura, nunca tus claves. Si el acceso a alguna competición es rechazado, ajusta tus selecciones en el panel del proveedor. Los datos avanzados dependen de las temporadas y campos que tu cuenta realmente devuelva. Los comandos `sync` y `audit` consumen cuota; consultar la app no consume API.
 
+En SoccersAPI debes seleccionar explícitamente **UEFA Champions League masculina (539)** en [Leagues](https://admin.soccersapi.com/leagues). `sync --provider both` continúa con el proveedor disponible si el otro falla y muestra los errores sin ocultarlos. También puedes abrir `ACTUALIZAR_SOLO_FOOTBALL_DATA.bat` para actualizar solo calendario y resultados. Consulta `python -m champions soccers-access` para ver las competiciones habilitadas sin mostrar claves.
+
 ### Probar sin API
 
 ```powershell

@@ -65,7 +65,15 @@ Abre **`REVISAR_CLAVES.bat`** con doble clic. Esta revisión no consulta las API
 
 En el `.env` de la misma carpeta que `ACTUALIZAR_DATOS.bat`, guarda con **Ctrl+S**. El nombre debe ser exactamente `.env`, no `.env.example`, `.env.txt` ni `.env.env`. Se admiten UTF-8, UTF-8 con BOM y UTF-16 con BOM de Bloc de notas. Las claves se releen al consultar la configuración, sin conservar una copia anterior en las variables del proceso.
 
-Después abre `ACTUALIZAR_DATOS.bat`. Si falla la lectura local o la auditoría de una API, se detiene y explica la causa; no continúa silenciosamente con la sincronización.
+Después abre `ACTUALIZAR_DATOS.bat`. La actualización comprueba cada proveedor de forma independiente: si uno falla, conserva sus errores y continúa con los recursos disponibles del otro. Si ninguno entrega partidos, se detiene. El comando `audit` sigue siendo estricto y devuelve un error si falla cualquiera de las dos cuentas.
+
+### Si SoccersAPI devuelve 403
+
+Revisa [Leagues en tu cuenta](https://admin.soccersapi.com/leagues) y selecciona **UEFA Champions League masculina (539)**. Las tres competiciones del plan gratuito no se seleccionan automáticamente. Un 403 puede corresponder a competición, operación o datos adicionales; el programa distingue los mensajes documentados sin imprimir respuestas privadas.
+
+Puedes comprobar el catálogo habilitado con `python -m champions soccers-access`. Esta consulta muestra solo plan y competiciones; fuerza una lectura nueva para reflejar los cambios que acabas de guardar en el panel.
+
+Mientras se resuelve el acceso, abre `ACTUALIZAR_SOLO_FOOTBALL_DATA.bat`, o ejecuta `python -m champions sync --provider football-data` y luego `python -m champions train`. Ese modo actualiza resultados y calendario; no habilita por sí solo córners, tarjetas o remates sin sus históricos detallados.
 
 ```powershell
 .\.venv\Scripts\python.exe -m champions audit

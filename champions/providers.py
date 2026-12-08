@@ -21,6 +21,11 @@ from champions.storage import Store
 class ProviderError(RuntimeError):
     """Mensaje seguro: no incorpora URLs, cabeceras ni cuerpos remotos."""
 
+    def __init__(self, message: str, *, status_code=None, reason_code=None):
+        self.status_code = status_code
+        self.reason_code = reason_code
+        super().__init__(message)
+
 
 class HTTP:
     def __init__(
@@ -61,13 +66,49 @@ class HTTP:
             if response.status_code != 200:
                 reason = {
                     401: "Clave inválida o no activada.",
-                    403: "Tu plan no permite esta competición o este recurso.",
+                    403: "Acceso denegado. Revisa las competiciones y recursos habilitados.",
                     404: "Recurso o temporada no disponible.",
                     429: "Límite de consultas del proveedor alcanzado.",
                 }
+                code = None
+                if response.status_code == 403 and self.provider == "soccersapi":
+                    # Solo mensajes documentados: nunca mostramos una respuesta arbitraria
+                    # que pudiera reflejar credenciales u otra información de la cuenta.
+                    allowed = {
+                        "League not available for your plan.": (
+                            "competition_not_allowed",
+                            "Esta competición no está habilitada para tu cuenta.",
+                        ),
+                        "Endpoint not available for your plan.": (
+                            "endpoint_not_allowed",
+                            "La operación o un dato adicional no está habilitado.",
+                        ),
+                        "Include not available for your plan.": (
+                            "include_not_allowed",
+                            "Un dato adicional solicitado no está habilitado.",
+                        ),
+                    }
+                    try:
+                        msg = response.json().get("meta", {}).get("msg")
+                    except (ValueError, AttributeError):
+                        msg = None
+                    if isinstance(msg, str) and msg in allowed:
+                        code, reason[403] = allowed[msg]
+                operations = {
+                    ("/leagues/", "list"): "competiciones de la cuenta",
+                    ("/leagues/", "info"): "detalle de Champions",
+                    ("/fixtures/", "season"): "partidos y estadísticas de temporada",
+                    ("/fixtures/", "match_sidelined"): "bajas previas",
+                    ("/fixtures/", "match_odds"): "cuotas previas",
+                }
+                operation = operations.get((path, params.get("t")))
+                suffix = f" Operación: {operation}." if operation else ""
                 raise ProviderError(
                     f"{self.provider}: HTTP {response.status_code}. "
                     + reason.get(response.status_code, "Consulta rechazada.")
+                    + suffix,
+                    status_code=response.status_code,
+                    reason_code=code,
                 )
             payload = response.text if text else response.json()
         except (httpx.HTTPError, ValueError):
@@ -343,8 +384,32 @@ class SoccersAPI:
             transport=transport,
         )
 
-    def leagues(self):
-        return self.http.get("/leagues/", {"t": "list", "page": 1}, ttl=86400)
+    def leagues(self, refresh=False):
+        first = self.http.get("/leagues/", {"t": "list", "page": 1}, ttl=0 if refresh else 86400)
+        records = list(first.get("data") or [])
+        pages = int(first.get("meta", {}).get("pages") or 1)
+        if not 1 <= pages <= 50:
+            raise ProviderError("soccersapi: paginación de competiciones fuera del límite local.")
+        for page in range(2, pages + 1):
+            payload = self.http.get(
+                "/leagues/", {"t": "list", "page": page}, ttl=0 if refresh else 86400
+            )
+            records.extend(payload.get("data") or [])
+        return {"data": records, "meta": first.get("meta", {})}
+
+    def access(self):
+        # Una selección cambiada en el panel debe comprobarse sin una caché antigua.
+        payload = self.leagues(refresh=True)
+        competitions = [
+            {"id": str(item.get("id", "")), "name": item.get("name", "")}
+            for item in payload["data"]
+        ]
+        return {
+            "provider": "soccersapi",
+            "plan": payload["meta"].get("plan"),
+            "champions_enabled": any(c["id"] == "539" for c in competitions),
+            "competitions": competitions,
+        }
 
     def league(self, league_id: str = "539"):
         return self.http.get("/leagues/", {"t": "info", "id": league_id}, ttl=86400)
