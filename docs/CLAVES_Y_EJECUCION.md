@@ -54,6 +54,19 @@ La salida debe mostrar ambos nombres. No hace falta mostrar su contenido. `setup
 
 ## 2. Probar las cuentas
 
+### Revisar primero si el programa está leyendo las claves
+
+Abre **`REVISAR_CLAVES.bat`** con doble clic. Esta revisión no consulta las APIs ni gasta cuota. Muestra la carpeta exacta, si existe `.env`, posibles nombres incorrectos como `.env.txt` y el estado de cada variable. No muestra valores, fragmentos ni longitudes de claves.
+
+- `missing_value`: esa variable está ausente o vacía en la configuración que está leyendo el programa.
+- `placeholder`: aún empieza con texto de ejemplo (`PEGA_`, `TU_CLAVE`, `AQUI_TU_`...). Reemplaza **todo** lo que está entre comillas, sin conservar el texto de ejemplo.
+- `whitespace`: se pegaron espacios internos, saltos de línea o instrucciones junto a la clave.
+- `listo: true`: ambas claves se leyeron localmente. Solo una consulta autenticada puede confirmar que el proveedor las acepta.
+
+En el `.env` de la misma carpeta que `ACTUALIZAR_DATOS.bat`, guarda con **Ctrl+S**. El nombre debe ser exactamente `.env`, no `.env.example`, `.env.txt` ni `.env.env`. Se admiten UTF-8, UTF-8 con BOM y UTF-16 con BOM de Bloc de notas. Las claves se releen al consultar la configuración, sin conservar una copia anterior en las variables del proceso.
+
+Después abre `ACTUALIZAR_DATOS.bat`. Si falla la lectura local o la auditoría de una API, se detiene y explica la causa; no continúa silenciosamente con la sincronización.
+
 ```powershell
 .\.venv\Scripts\python.exe -m champions audit
 ```

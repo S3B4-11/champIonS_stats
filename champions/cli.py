@@ -10,7 +10,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from champions.config import ROOT, database_path, init_private_env, load_settings
+from champions.config import (
+    ROOT,
+    CredentialError,
+    configuration_status,
+    database_path,
+    init_private_env,
+)
 from champions.model import Bundle, predict, train
 from champions.providers import (
     FootballData,
@@ -104,8 +110,17 @@ def audit(store: Store) -> dict:
             else:
                 result = client.sync()
                 report[name] = {"ok": True, **result}
-        except (ProviderError, ValueError, RuntimeError):
-            # Errores de proveedores son seguros por diseño, pero nunca volcamos una excepción remota.
+        except CredentialError as error:
+            report[name] = {
+                "ok": False,
+                "error_type": "configuracion_local",
+                "code": error.code,
+                "reason": str(error),
+            }
+        except ProviderError as error:
+            # ProviderError se construye solo con mensajes seguros, nunca con el cuerpo remoto.
+            report[name] = {"ok": False, "error_type": "proveedor", "reason": str(error)}
+        except (ValueError, RuntimeError):
             report[name] = {
                 "ok": False,
                 "reason": "Revisa clave, acceso a Champions y cuota en tu panel.",
@@ -120,6 +135,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Champions Stats · datos y modelos gratuitos")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("setup", help="Crear .env privado sin sobrescribirlo")
+    sub.add_parser("diagnose", help="Revisar .env sin mostrar claves ni consultar APIs")
     sub.add_parser("audit", help="Comprobar ambas APIs sin imprimir sus claves")
     sub.add_parser("coverage", help="Cobertura real de los datos cargados")
     sub.add_parser("demo", help="Cargar históricos CC0 incluidos y entrenar sin claves")
@@ -147,7 +163,12 @@ def main(argv=None):
     pr.add_argument("match_id")
     pr.add_argument("--model", default="artifacts/model.joblib")
     args = parser.parse_args(argv)
-    load_settings()
+    if args.command == "diagnose":
+        result = configuration_status()
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if not result["listo"]:
+            sys.exit(2)
+        return
     if args.command == "setup":
         created = init_private_env()
         print(
@@ -157,8 +178,8 @@ def main(argv=None):
         )
         print("Ubicación: " + str(ROOT / ".env"))
         return
-    store = Store(database_path())
     try:
+        store = Store(database_path())
         if args.command == "audit":
             result = audit(store)
             write_json("reports/local/api_audit.json", result)
@@ -196,6 +217,10 @@ def main(argv=None):
             store.save_prediction(args.match_id, bundle.report["model_id"], result)
             write_json(f"reports/local/prediction_{args.match_id}.json", result)
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        if args.command == "audit" and not all(
+            result[name]["ok"] for name in ("soccersapi", "football-data.org")
+        ):
+            sys.exit(2)
     except (ProviderError, ValueError, RuntimeError, FileNotFoundError) as error:
         print(f"No se completó la operación: {error}", file=sys.stderr)
         sys.exit(2)

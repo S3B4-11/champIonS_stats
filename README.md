@@ -42,6 +42,8 @@ SOCCERS_DAILY_BUDGET=90
 
 Guarda y cierra el editor. No edites `.env.example` para colocar claves reales. No pongas claves en archivos Python, README, capturas, issues, commits ni en esta conversación.
 
+Si el programa dice que falta una clave aunque ya la pegaste, abre **`REVISAR_CLAVES.bat`**. Comprueba únicamente la lectura local, sin mostrar claves ni llamar a las APIs. Guarda el `.env` con Ctrl+S y asegúrate de que está junto a `ACTUALIZAR_DATOS.bat`, con ese nombre exacto.
+
 Comprueba los accesos, descarga históricos y actualiza los datos:
 
 ```powershell
