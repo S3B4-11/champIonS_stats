@@ -104,19 +104,22 @@ Si la API no devuelve históricos detallados, el modelo no puede aprender córne
 
 ## 4. Si publicas en Streamlit Community Cloud
 
-La app pública de esta versión **consulta la base local y el modelo**, no las APIs. Por tanto, no necesita tus claves para funcionar como demostración con los históricos incluidos. No hay botón público para gastar tu cuota ni entrenar repetidamente.
+Sin activación privada, la app usa la base y modelo del servidor o el ejemplo incluido. Tu base del computador no se copia al desplegar. No hay botón público para gastar tu cuota ni entrenar repetidamente.
 
-Si agregas un proceso privado de actualización en un despliegue futuro, configura sus credenciales en **App settings → Secrets** (o **Advanced settings → Secrets** al desplegar):
+Para activar la sincronización privada implementada, configura **App settings → Secrets** (o **Advanced settings → Secrets** al desplegar):
 
 ```toml
 SOCCERS_API_KEY = "PEGA_TU_CLAVE_PRIVADA"
 FOOTBALL_DATA_TOKEN = "PEGA_TU_TOKEN_PRIVADO"
 SOCCERS_DAILY_BUDGET = "90"
+CHAMPIONS_AUTO_SYNC = true
 ```
 
 No subas `.streamlit/secrets.toml` al repositorio. Las variables de raíz en los secretos de Streamlit están disponibles en el servidor como variables de entorno. La guía oficial: <https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management>.
 
-**Persistencia:** SQLite y los modelos ignorados no se publican al hacer `git push`. Un hosting que reinicie su disco puede perderlos. Para una app pública con datos actuales persistentes hace falta preparar un despliegue que conserve la base o conectar un PostgreSQL privado; esta entrega no presupone que el disco de un hosting gratuito sea duradero. Nunca soluciones esto subiendo una base privada con claves o respuestas de proveedores a GitHub.
+Guarda y usa **Reboot app** una vez. En el primer acceso, el servidor descarga los históricos/calendario permitidos y entrena. Se permite un intento cada 12 horas tras recibir datos y una hora tras un fallo total. La caché se comparte entre visitantes. Se comprueba al utilizar la app, no mediante un cron mientras está dormida. Consulta [STREAMLIT_CLOUD.md](STREAMLIT_CLOUD.md).
+
+**Persistencia:** SQLite y los modelos ignorados no se publican al hacer `git push`. Si el hosting pierde su disco se reconstruyen desde las APIs con la opción activada, consumiendo cuota otra vez; los snapshots privados perdidos no se recuperan. La cuota real es compartida con tu computador y el contador local no conoce ese consumo. Evita reinicios repetidos. Nunca soluciones esto subiendo tu base o claves a GitHub.
 
 ## 5. Comprobación antes de subir cambios
 

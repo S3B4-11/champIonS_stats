@@ -1,8 +1,10 @@
-"""Interfaz pública: sin llamadas de API, formularios de claves ni cargas de modelos."""
+"""Interfaz pública con actualización privada opcional en el servidor."""
 
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from datetime import timedelta
 from html import escape
 
@@ -11,6 +13,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from champions.cloud import sync_cloud
 from champions.config import ROOT, database_path
 from champions.evaluation import reliability_table, wilson_interval
 from champions.model import Bundle, predict, train
@@ -47,7 +50,7 @@ h2, h3 {letter-spacing: -.5px;}
 )
 
 
-@st.cache_resource(show_spinner="Preparando el modelo con históricos abiertos…")
+@st.cache_resource(ttl=3600, show_spinner="Preparando datos y modelo del servidor…")
 def load_project(db_path: str, db_modified: float, model_modified: float):
     del db_modified, model_modified
     store = Store(db_path)
@@ -55,9 +58,25 @@ def load_project(db_path: str, db_modified: float, model_modified: float):
     if matches.empty:
         store.upsert(pd.read_csv(ROOT / "data" / "sample_champions.csv"))
         matches = store.matches()
+    cloud = sync_cloud(store)
+    if cloud.get("attempted"):
+        matches = store.matches()
     path = ROOT / "artifacts" / "model.joblib"
-    bundle = Bundle.load(path) if path.exists() else train(matches, store)
-    return store, matches, bundle
+    if path.exists() and not cloud.get("attempted"):
+        bundle = Bundle.load(path)
+    else:
+        bundle = train(matches, store)
+        if cloud["state"] != "disabled":
+            path.parent.mkdir(parents=True, exist_ok=True)
+            fd, temporary = tempfile.mkstemp(dir=path.parent, suffix=".joblib")
+            os.close(fd)
+            try:
+                bundle.save(temporary)
+                os.replace(temporary, path)
+            finally:
+                if os.path.exists(temporary):
+                    os.unlink(temporary)
+    return store, matches, bundle, cloud
 
 
 def predict_view(bundle, matches, fixture, store, simulation=False):
@@ -201,10 +220,15 @@ def predict_view(bundle, matches, fixture, store, simulation=False):
     )
 
 
+# Acceder al gestor inicializa las variables de raíz también si Cloud usa secretos globales.
+try:
+    st.secrets.get("CHAMPIONS_AUTO_SYNC", False)
+except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
+    pass
 path = database_path()
 model_path = ROOT / "artifacts" / "model.joblib"
 try:
-    store, matches, bundle = load_project(
+    store, matches, bundle, cloud = load_project(
         str(path),
         path.stat().st_mtime if path.exists() else 0,
         model_path.stat().st_mtime if model_path.exists() else 0,
@@ -224,10 +248,14 @@ with st.sidebar:
     st.caption("Consulta el rendimiento de cada objetivo en Evaluación.")
     st.caption("Último resultado: " + str(finished.date.max().date()))
     st.divider()
-    st.caption(
-        "Actualiza datos y entrena desde tu terminal privada. Esta interfaz no realiza "
-        "consultas a las APIs ni administra credenciales."
-    )
+    if cloud["state"] == "disabled":
+        st.caption(
+            "Actualización automática desactivada. Los datos se actualizan desde tu terminal privada."
+        )
+    else:
+        st.caption(
+            "Actualización privada del servidor: como máximo cada 12 h con datos recibidos. No se consulta por visitante."
+        )
 
 st.markdown(
     '<div class="eyebrow">CHAMPIONS LEAGUE · PREDICTIVE ANALYTICS</div>', unsafe_allow_html=True
@@ -240,9 +268,22 @@ st.markdown(
 )
 if set(matches.source) == {"openfootball"}:
     st.info(
-        "Estás viendo históricos abiertos. Configura las APIs y sincroniza para cargar próximos "
-        "partidos y entrenar córners, tarjetas y remates."
+        "Estás viendo el ejemplo de históricos abiertos. En Streamlit Cloud, el propietario "
+        "debe configurar las claves y CHAMPIONS_AUTO_SYNC = true en Settings → Secrets "
+        "para activar la descarga privada. En tu computador puedes usar ACTUALIZAR_DATOS.bat."
     )
+if cloud["state"] == "missing_credentials":
+    st.warning(
+        "Actualización activada, pero no se leyeron claves válidas en el servidor. Revisa Settings → Secrets."
+    )
+elif cloud["state"] in {"failed", "partial"}:
+    st.warning(
+        "No se completó el acceso a todos los recursos. Se conservan los datos disponibles. Revisa permisos de Champions y cuota de los proveedores. La descarga tiene límites de frecuencia y no se repite por visitante."
+    )
+    if "competition_not_allowed" in cloud.get("errors", []):
+        st.info(
+            "SoccersAPI: selecciona UEFA Champions League masculina (539) en Leagues de tu cuenta."
+        )
 upcoming_tab, simulation_tab, evaluation_tab, data_tab = st.tabs(
     ["Próximos partidos", "Explorar un cruce", "Evaluación", "Datos y método"]
 )

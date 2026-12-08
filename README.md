@@ -89,11 +89,15 @@ python3 -m venv .venv
 | Streamlit Community Cloud | App settings → Secrets; formato TOML de `.streamlit/secrets.example.toml` | Nunca `secrets.toml` |
 | GitHub Actions (opcional) | Settings → Secrets and variables → Actions | Nombres de secretos en el workflow, nunca valores |
 
-`.gitignore` excluye `.env`, `secrets.toml`, la base SQLite, la caché, snapshots y modelos locales. Las claves viajan en **cabeceras HTTPS**, no en URLs. No se imprimen errores remotos, cabeceras ni respuestas completas. La interfaz pública no ofrece sincronización, entrenamiento, carga de archivos ni campos para ingresar claves. El script de comprobación impide subir los archivos privados conocidos.
+`.gitignore` excluye `.env`, `secrets.toml`, la base SQLite, la caché, snapshots y modelos locales. Las claves viajan en **cabeceras HTTPS**, no en URLs. No se imprimen errores remotos, cabeceras ni respuestas completas. La interfaz no ofrece controles públicos para sincronizar, entrenar, cargar archivos o ingresar claves. El servidor puede actualizarse con activación privada del propietario. El script de comprobación impide subir los archivos privados conocidos.
 
 En Linux/macOS `setup` crea `.env` con permisos `600`. En Windows conserva el archivo dentro de tu usuario privado. Esto reduce exposición accidental; no protege frente a un equipo o cuenta ya comprometidos. Si una clave se publica, revócala en el proveedor y genera otra: borrar la línea del último commit no elimina el historial.
 
 Consulta [docs/CLAVES_Y_EJECUCION.md](docs/CLAVES_Y_EJECUCION.md) para instrucciones detalladas, despliegue y actualización segura.
+
+### Publicar con datos actuales en Streamlit Cloud
+
+En **Settings → Secrets**, conserva tus dos claves y añade `CHAMPIONS_AUTO_SYNC = true` como variable de raíz. Guarda y reinicia la app desde **Reboot app**. El servidor sincroniza las APIs, entrena con los datos recibidos y comparte el resultado entre visitantes. No basta con guardar las claves sin activar este proceso. Ver [instrucciones de Streamlit Cloud](docs/STREAMLIT_CLOUD.md).
 
 ## Modelo y evaluación
 

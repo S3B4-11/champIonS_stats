@@ -138,6 +138,11 @@ def database_path() -> Path:
     return value if value.is_absolute() else ROOT / value
 
 
+def cloud_sync_enabled() -> bool:
+    value, _ = _selected("CHAMPIONS_AUTO_SYNC", _private_values())
+    return value.lower() in {"true", "1", "yes"}
+
+
 def init_private_env() -> bool:
     """Crea .env con permiso 600 donde el sistema lo permita; no sobrescribe claves."""
     target = ROOT / ".env"
