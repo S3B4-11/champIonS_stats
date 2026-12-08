@@ -8,6 +8,18 @@ Predicciones de UEFA Champions League con Python, SQLite y fuentes gratuitas. In
 
 ## Instalar y ejecutar en Windows
 
+### Opción sencilla sin instalar Git
+
+1. En esta página de GitHub pulsa **Code → Download ZIP**.
+2. En Windows pulsa **Extraer todo**. Entra en la carpeta extraída que contiene `README.md` y `pyproject.toml`; no ejecutes los archivos desde dentro del ZIP.
+3. Abre `CONFIGURAR_WINDOWS.bat` con doble clic. Instala las dependencias, prepara el ejemplo abierto y abre el `.env` privado para colocar las claves. Necesitas Python 3.11–3.13; se recomienda 3.12.
+4. Guarda las claves y ejecuta `ACTUALIZAR_DATOS.bat` para comprobar las APIs, descargar datos y entrenar.
+5. Abre `ABRIR_APP.bat`. La aplicación se sirve solo en tu computador.
+
+Los tres archivos se sitúan automáticamente en la carpeta del proyecto. Cada paso se detiene si falla, para evitar que comandos posteriores se ejecuten sobre una instalación incompleta.
+
+### Instalación mediante terminal
+
 Necesitas Git y Python 3.12. Abre PowerShell y ejecuta:
 
 ```powershell

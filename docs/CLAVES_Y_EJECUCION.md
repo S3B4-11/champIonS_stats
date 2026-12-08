@@ -1,5 +1,13 @@
 # Dónde colocar tus dos claves
 
+## Si Windows dice que Git no se reconoce
+
+El proyecto no se ha descargado. No continúes ejecutando los comandos de instalación en `C:\Users\Sebastian` ni en otra carpeta personal: allí no está `pyproject.toml`.
+
+Descarga **Code → Download ZIP** desde el repositorio, usa **Extraer todo** y entra en la carpeta que contiene `README.md`. Ejecuta `CONFIGURAR_WINDOWS.bat` con doble clic. Este archivo cambia por sí mismo a la carpeta correcta y crea allí el entorno y `.env`.
+
+Si ya escribiste tus claves en un `.env` creado por error en `C:\Users\Sebastian`, mueve ese archivo con el Explorador a la carpeta del proyecto extraído antes de ejecutar la configuración. El instalador conservará su contenido. No hace falta copiar ni mostrar las claves por terminal. Un `.venv` creado por error fuera del proyecto no se utiliza; no necesitas eliminarlo para continuar.
+
 ## 1. En tu computador
 
 Dentro de la carpeta descargada `champIonS_stats`, después de instalar las dependencias:
