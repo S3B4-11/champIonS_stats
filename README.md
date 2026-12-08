@@ -42,7 +42,7 @@ SOCCERS_DAILY_BUDGET=90
 
 Guarda y cierra el editor. No edites `.env.example` para colocar claves reales. No pongas claves en archivos Python, README, capturas, issues, commits ni en esta conversación.
 
-Si el programa dice que falta una clave aunque ya la pegaste, abre **`REVISAR_CLAVES.bat`**. Comprueba únicamente la lectura local, sin mostrar claves ni llamar a las APIs. Guarda el `.env` con Ctrl+S y asegúrate de que está junto a `ACTUALIZAR_DATOS.bat`, con ese nombre exacto.
+Si el programa dice que falta una clave aunque ya la pegaste, abre **`REVISAR_CLAVES.bat`**. Comprueba únicamente la lectura local, sin mostrar claves ni llamar a las APIs. Guarda el `.env` desde **Archivo → Guardar** y asegúrate de que está junto a `ACTUALIZAR_DATOS.bat`, con ese nombre exacto.
 
 Comprueba los accesos, descarga históricos y actualiza los datos:
 
@@ -98,6 +98,8 @@ Consulta [docs/CLAVES_Y_EJECUCION.md](docs/CLAVES_Y_EJECUCION.md) para instrucci
 ## Modelo y evaluación
 
 Abre **Evaluación** para ver aciertos/fallos 1X2, comparación con referencia, errores por estadística y prueba partido por partido descargable. La probabilidad mostrada para un encuentro no es el porcentaje global de acierto. Ver [cómo medir el acierto](docs/COMO_MEDIR_ACIERTO.md). Tras actualizar el código, ejecuta `ENTRENAR_MODELO.bat` para generar el nuevo detalle usando tus datos existentes, sin consultar APIs.
+
+Para comparar posibles mejoras con tus propios históricos, **`EXPORTAR_DATOS_EVALUACION.bat`** genera un CSV de estadísticas sin claves, caché ni respuestas de API. No consulta proveedores ni cambia el modelo. Ver [cómo exportar los datos para evaluar mejoras](docs/EXPORTAR_PARA_EVALUAR.md).
 
 - Variables de forma con ventanas móviles, fuerza Elo, localía, sede neutral y días desde el último partido **conocido**. Se beneficia de resultados de ligas nacionales además de Champions.
 - Se comparan medias móviles, regresión Poisson y `HistGradientBoostingRegressor` con pérdida Poisson. Cada objetivo elige su modelo con datos de validación.

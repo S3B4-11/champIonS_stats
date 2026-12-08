@@ -21,6 +21,8 @@ Por ejemplo, MAE total de córners = 2,1 significa que el total pronosticado se 
 
 Un intervalo nominal 80 % muy amplio puede contener muchos resultados y aportar poca precisión. Mira también su amplitud y el MAE. Las rojas son raras: muchos partidos sin expulsiones pueden producir un porcentaje alto de ceros acertados sin detectar bien las expulsiones.
 
+La columna **Cobertura intervalo ≈80 %** indica qué proporción de los totales reales de prueba quedó dentro de los intervalos calculados. Si muestra 99,4 %, significa que aproximadamente 99 de cada 100 totales reales quedaron dentro del rango; no significa 99,4 % de acierto del valor exacto ni de detección de una roja. Tampoco cuenta repeticiones de una simulación. Estos intervalos se evalúan contra partidos históricos terminados.
+
 ## Ver resultados reales frente a estimaciones
 
 En **Comprobar partido por partido**, selecciona una estadística. La tabla muestra fecha, equipos, valor real, estimación y error. Para goles también muestra pronóstico 1X2, resultado observado y si acertó. Puedes descargar un CSV y el informe JSON completo sin exportar claves ni respuestas privadas de las APIs.
@@ -41,3 +43,5 @@ Un modelo anterior sigue mostrando sus métricas agregadas, pero necesita un nue
 La prueba histórica es una reconstrucción usando información de días anteriores; no es un registro de predicciones publicado antes de los encuentros. No se barajan partidos al azar: se separan fechas de entrenamiento, validación y prueba. Consulta las fechas y el número de partidos en la app.
 
 Tener 6/6 objetivos entrenados significa que se pudieron ajustar seis modelos, no que todos sean igual de fiables. Compara cada uno con la referencia y evalúa nuevos partidos sin reajustar retrospectivamente las predicciones para hacerlas coincidir. Los JSON de futuros pronósticos pueden conservarse antes del inicio y compararse después con los resultados; este panel de evaluación histórica no sustituye esa comprobación prospectiva.
+
+Si quieres comprobar variables nuevas o métodos alternativos con el mismo historial, usa la [exportación de estadísticas](EXPORTAR_PARA_EVALUAR.md). Añadir cara a cara, más variables o un modelo más complejo no garantiza una mejora: hay que compararlos con el actual en fechas posteriores a su entrenamiento.
